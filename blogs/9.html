@@ -1,0 +1,72 @@
+
+<!-- 老师真帅 -->
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>BLYAG!!!!! - Personal blog of MrChest</title>
+        <link rel="stylesheet" href="/style.css">
+        <link rel="icon" href="\icon.jpg" type="/image/jpeg">
+    </head>
+    <body>
+        <div id="bk">
+        </div><div id="title-box"><t2 id="sub-title">GNOME 下 emacsclient 关闭后重新开窗时尺寸异常
+</t2></div>
+<div id="nav-rep"></div>
+<div id="main">
+<div class="txt">
+本机环境<br>
+项目	版本<br>
+系统	Debian 13，x86_64<br>
+Linux 内核	6.12.118+deb13-amd64<br>
+GNU Emacs（APT）	30.1，emacs-gtk 包版本 1:30.1+1-6+deb13u1，可执行文件为 /usr/bin/emacs-gtk<br>
+GNU Emacs（Homebrew）	曾复现同样的问题，具体版本未核实<br>
+GNOME Shell	48.7，包版本 48.7-0+deb13u2<br>
+Mutter	48.7，libmutter-16-0 包版本 48.7-0+deb13u1<br>
+<br>
+现象与复现:<br>
+1. 在 GNOME 中保存 Emacs 工作，然后运行 systemctl --user restart emacs.service。<br>
+2. 执行 /usr/bin/emacsclient -cn，第一个图形窗口尺寸正常。<br>
+3. 关闭该窗口，再执行同一条命令，第二次及之后打开的窗口尺寸异常小，Treemacs 侧栏也受影响。<br>
+<br>
+
+</div><img src="img/9/1.png"><div class="txt">
+<br>
+
+</div><img src="img/9/2.png"><div class="txt">
+<br>
+<br>
+GNOME Wayland 和 GNOME Xorg 都出现该问题。用绑定到 emacsclient -c 的 Ctrl+Alt+E 也能复现，LXQt 和 Xfce 未观察到该问题。直接启动图形 Emacs 的初始窗口正常。<br>
+<br>
+服务日志多次出现：<br>
+<br>
+gtk_distribute_natural_allocation: assertion 'extra_space &gt;= 0' failed<br>
+<br>
+已尝试的办法<br>
+使用 emacsclient -cn -F '((width . 100) (height . 35))' 指定初始窗口尺寸，问题依旧。<br>
+通过独立的图形 Emacs 进程提供服务后，再由 client 开窗，用户反馈仍有问题。<br>
+用终端直接执行绝对路径的 emacsclient -cn 仍可复现，快捷键和是否传入 -n 均非必要条件。<br>
+绕过方案<br>
+保留第一个正常窗口。 重启服务后打开第一个图形窗口，日常使用时将它最小化。打开文件时执行 /usr/bin/emacsclient -rn 文件名，复用仍存在的窗口，避开关闭后重建窗口的过程。<br>
+<br>
+在窗口创建后重设尺寸。 以下命令可在问题已经出现的状态下直接试用。100 和 35 分别是列数和行数。该办法在类 似报告中有效，本机效果尚未确认。类似问题及命令<br>
+<br>
+
+</div><pre class="code"><code>
+/usr/bin/emacsclient -c -n -e '(set-frame-size (selected-frame) 100 35)'
+
+</code></pre><div class="txt">
+<br>
+<br>
+测试其他图形构建。 GNOME Xorg 下可试 emacs-lucid，GNOME Wayland 下可试 emacs-pgtk。更换后确认服务加载了对应构建，再测试连续打开和关闭两次。本机尚未验证这两种构建。GNU 缺陷报告中的构建对照 · GNU Emacs 已知问题<br>
+<br>
+上游追踪<br>
+GNU Emacs #65559 记录了同样的 GTK 布局报错。#68463 有针对新窗口最小尺寸提示的候选补丁，报告中提到了 GNOME Xorg 和 Wayland。Ubuntu 的相关报告关联了 Mutter #2767。当前尚未核实有哪个正式发布版本能修复本机的复现。GNU #65559 · GNU #68463 · Mutter #2767<br>
+<br>
+2026.11.30<br>
+
+</div>
+</div>
+        <script src="/main.js"></script>
+    </body>
+</html>
