@@ -1,0 +1,56 @@
+
+<!-- 老师真帅 -->
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>BLYAG!!!!! - Personal blog of MrChest</title>
+        <link rel="stylesheet" href="/style.css">
+        <link rel="icon" href="\icon.jpg" type="/image/jpeg">
+    </head>
+    <body>
+        <div id="bk">
+        </div><div id="title-box"><t2 id="sub-title">Wine 启动暴雪战网故障记录
+</t2></div>
+<div id="nav-rep"></div>
+<div id="main">
+<div class="txt">
+排查日期为 2026 年 11 月 28 日，版本于 11 月 29 日核对。<br>
+<br>
+版本<br>
+项目	版本<br>
+系统	Debian GNU/Linux 13 (trixie)<br>
+Linux 内核（uname -r）	6.12.118+deb13-amd64<br>
+系统 Wine（wine --version）	wine-11.0，WineHQ Stable<br>
+暴雪战网桌面客户端	2.53.8.17986，由原 Wine 环境、国服 Proton 环境及国际服 Proton 环境的启动日志确认<br>
+可用方案的运行时	Steam Proton Experimental，experimental-11.0-20261112-x86_64<br>
+发现的问题<br>
+用系统 Wine 从 ~/.wine 启动国服战网时，主窗口能打开，但 Wine 会弹出错误，登录页加载不出来，离线进入后页面也有缺失。<br>
+Wine 输出多次记录未处理异常 0x80000003，战网日志同时记录内置浏览器的渲染进程退出并自动重载。初次启动有多条 egl: failed to create dri2 screen 警告。<br>
+将 Client.HardwareAcceleration 设为字符串 "false" 后，症状依旧。CEF 日志显示软件渲染路径 SwANGLE 初始化 Vulkan 失败，报 VK_KHR_surface 和 VK_KHR_win32_surface 不可用，随后 GPU 进程退出。这定位了渲染故障发生的位置，底层兼容性原因仍未确认。<br>
+Agent 还报告过 Permissions check failure (2123)。检查时战网安装目录和 Agent 目录都归当前用户所有且可写。旧日志也有缓存校验失败和游戏目录加载错误 103，同一次启动随后成功加载了目录。现有记录未能把这两项与登录页崩溃关联起来。<br>
+<br>
+
+</div><img src="img/11/1.png"><div class="txt">
+<br>
+<br>
+解决方案<br>
+使用 Steam Proton Experimental 和独立的 Proton 前缀运行战网。国服前缀从新建的 Proton 环境起步，复制了现有客户端、Agent 和国服配置。国际服使用国际版安装包建立自己的前缀。两个脚本均已加入 ~/.local/bin，可以从图形桌面的终端直接运行。<br>
+<br>
+入口	脚本位置	Proton 前缀<br>
+battle.net.sh	~/tools/blizzard/battle.net.sh	~/.local/share/battlenet-cn/compat/pfx<br>
+battle.net-global.sh	~/tools/blizzard/battle.net-global.sh	~/.local/share/battlenet-global/compat/pfx<br>
+两个脚本都取消继承的 WINEPREFIX，通过 STEAM_COMPAT_DATA_PATH 指向各自的 compat 目录，并使用 WINE_SIMULATE_WRITECOPY=1、PROTON_USE_WINED3D=1 和 WINEDLLOVERRIDES=locationapi=d。其中 PROTON_USE_WINED3D=1 让 Direct3D 通过 WineD3D 使用 OpenGL。已验证这组参数可以一起使用，各项参数的必要性尚未逐一验证。<br>
+<br>
+验证结果<br>
+国服启动已由用户确认，日志也记录了 UAuth: finished loading. statusCode=200 state=Login。<br>
+国际服已生成客户端启动日志，记录了 US、KR 登录区域及登录页请求返回 HTTP 200。HTTP 200 证实页面加载成功，账号认证和游戏启动仍待核实。<br>
+原 Wine 的调试输出保存在 ~/battlenet-wine-debug.log。各 Proton 前缀的客户端日志位于各自的 drive_c/users/steamuser/AppData/Local/Battle.net/Logs/。<br>
+<br>
+2026.11.30<br>
+
+</div>
+</div>
+        <script src="/main.js"></script>
+    </body>
+</html>
