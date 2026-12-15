@@ -1,0 +1,108 @@
+
+<!-- 老师真帅 -->
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>BLYAG!!!!! - Personal blog of MrChest</title>
+        <link rel="stylesheet" href="/style.css">
+        <link rel="icon" href="\icon.jpg" type="/image/jpeg">
+    </head>
+    <body>
+        <div id="bk">
+        </div><div id="title-box"><t2 id="sub-title">Oblivia v0.6.0 发布：支持函数、递归与跨进程调用
+</t2></div>
+<div id="nav-rep"></div>
+<div id="main">
+<div class="txt">
+一、新增功能<br>
+<br>
+• 新增 ifn 和 ofn 语句，分别用于定义内部函数和绑定外部程序。<br>
+• 新增 return 语句，用于退出函数并返回结果。<br>
+• 新增 function 和 null 两种数据类型。<br>
+• 支持递归和高阶函数。函数可以作为参数传递，也可以复制、比较或通过引用调用。<br>
+• 引用目标销毁后，直接指向它的引用会自动变为 null。<br>
+• 在 Linux 和 Windows 上实现了跨进程通信。<br>
+<br>
+二、改进与优化<br>
+<br>
+• 改进表达式求值和作用域管理。<br>
+• 使用 GoogleTest 新增了 103 个单元测试。<br>
+• 为所有头文件补充了 Doxygen 文档。<br>
+• 重写了语言文档和示例程序。<br>
+<br>
+三、Bug 修复<br>
+<br>
+• 修复了引用生命周期管理错误。<br>
+• 修复了函数提前返回后，局部变量仍留在作用域中的问题。<br>
+• 修复了数组边界检查错误。<br>
+• 修复了表达式求值和错误处理中的若干问题。<br>
+<br>
+四、使用示例<br>
+<br>
+1. 内部函数与递归<br>
+<br>
+使用 ifn 定义递归函数，计算 5 的阶乘。<br>
+
+</div><pre class="code"><code>
+{
+    ifn factorial(n) {
+        if n &lt;= 1: return 1;
+        return n * factorial(n - 1);
+    }
+
+    print factorial(5);
+    print "\n";
+}
+
+</code></pre><div class="txt">
+<br>
+输出为 120。<br>
+<br>
+2. 高阶函数<br>
+<br>
+将 square 作为参数传给 apply，计算 5 的平方。<br>
+
+</div><pre class="code"><code>
+{
+    ifn square(x) {
+        return x * x;
+    }
+
+    ifn apply(f, x) {
+        return f(x);
+    }
+
+    print apply(square, 5);
+    print "\n";
+}
+
+</code></pre><div class="txt">
+<br>
+输出为 25。<br>
+<br>
+3. 外部函数<br>
+<br>
+在项目根目录运行以下示例，需要能通过 python3 命令启动 Python 3。调用 receipt 时，解释器将两个参数逐行写入子进程的标准输入，再将标准输出按行存入数组。<br>
+
+</div><pre class="code"><code>
+{
+    ofn receipt "python3" "examples/support/receipt.py" "Tea shop" "";
+
+    let result = receipt(6, "4");
+    if result[0] == null: print result[1];
+    else print result[0] + ": " + result[1] + "\n";
+}
+
+</code></pre><div class="txt">
+<br>
+正常输出为 Tea shop: 10。如果进程启动失败或以非零状态码退出，result[0] 为 null，result[1] 为诊断信息。<br>
+<br>
+版本记录<br>
+https://github.com/nuistMrChest/Oblivia_release/releases/tag/v0.6.0<br>
+
+</div>
+</div>
+        <script src="/main.js"></script>
+    </body>
+</html>
