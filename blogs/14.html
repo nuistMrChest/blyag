@@ -1,0 +1,122 @@
+
+<!-- 老师真帅 -->
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>BLYAG!!!!! - Personal blog of MrChest</title>
+        <link rel="stylesheet" href="/style.css">
+        <link rel="icon" href="\icon.jpg" type="/image/jpeg">
+    </head>
+    <body>
+        <div id="bk">
+        </div><div id="title-box"><t2 id="sub-title">Oblivia v0.7.0 发布：数值类型系统重构
+</t2></div>
+<div id="nav-rep"></div>
+<div id="main">
+<div class="txt">
+<br>
+2026 年 12 月 16 日，Oblivia v0.7.0 正式发布。本次更新集中于 number 类型的底层实现：重构数值存储方式，扩大精确整数表示范围，增加整数与浮点表示之间的自动转换，并完善无穷和 NaN 的运算规则。语言语法没有变化。<br>
+<br>
+一、从单精度浮点数到混合数值表示<br>
+<br>
+旧版 Oblivia 使用 C++ 的 float 存储所有 number。单精度浮点数只有 24 位二进制有效精度，因此不能精确区分所有大整数。例如，16777216 与 16777217 在单精度浮点表示下可能变成相同的值。这不仅影响计算结果，也会影响数值比较和数组索引判断。<br>
+<br>
+v0.7.0 不再用单一的浮点数表示所有数值。新版使用 unsigned long long 存储整数幅值，使用 long double 存储浮点数，并独立处理正负号和特殊值。这使 number 能够精确表示从 -18446744073709551615 到 18446744073709551615 的所有整数。<br>
+<br>
+例如，两个非常接近上界的大整数仍可被准确区分：<br>
+<br>
+
+</div><pre class="code"><code>
+
+    let largest = 18446744073709551615;
+    print largest;
+    print "\n";
+    print largest - 18446744073709551614;
+    print "\n";
+}
+</code></pre><div class="txt">
+<br>
+<br>
+预期输出：<br>
+<br>
+
+</div><pre class="code"><code>
+8446744073709551615
+1
+</code></pre><div class="txt">
+<br>
+<br>
+这里的精确表示范围并不等同于传统有符号 int64_t 的范围：新版 number 使用独立符号与无符号整数幅值，因此正负两侧都能覆盖 2^64 - 1。<br>
+<br>
+二、整数溢出后自动提升为浮点表示<br>
+<br>
+整数运算超出精确整数范围时，v0.7.0 会自动将结果提升为 long double 表示，而非让 unsigned long long 发生回绕。<br>
+<br>
+这意味着解释器可以继续进行超出整数范围的运算，但不代表具备任意精度整数能力：一旦进入浮点表示，结果仍受到宿主平台 long double 精度和范围的约束。<br>
+<br>
+三、整数和浮点表示自动切换<br>
+<br>
+在 Oblivia 的语法层面，使用者仍然只面对统一的 number 类型。解释器会根据实际运算结果选择内部存储方式，必要时在整数与浮点表示之间转换。<br>
+<br>
+例如：<br>
+<br>
+
+</div><pre class="code"><code>
+
+    let share = 5 / 2;
+    print share;
+    print "\n";
+    share *= 2;
+    print share;
+    print "\n";
+}
+</code></pre><div class="txt">
+<br>
+<br>
+预期输出：<br>
+<br>
+
+</div><pre class="code"><code>
+.5
+5
+</code></pre><div class="txt">
+<br>
+<br>
+首先产生小数 2.5，随后运算得到可精确表示的整数 5，解释器会自动调整内部表示。程序员无需为这两种情况编写不同的类型声明或转换语法。<br>
+<br>
+四、完善正负无穷与 NaN<br>
+<br>
+新版数值系统也支持正无穷、负无穷及 NaN（Not a Number）。例如，正数除以零得到正无穷，负数除以零得到负无穷；0 / 0、5 % 0 或同号无穷相减会得到 NaN。<br>
+<br>
+NaN 不等于自身，与 NaN 进行有序大小比较的结果为假。条件判断中，零和 NaN 为假，其余数值（包括正负无穷）为真。<br>
+<br>
+这些规则由 number 的内部实现统一处理，而不需要增加新的语言语法。<br>
+<br>
+五、精度问题和数组边界检查修复<br>
+<br>
+本次数值系统重构同时解决了此前多个相关问题，包括：大整数字面量解析时丢失精度、大整数算术运算和数值比较不准确，以及数组长度与索引检查受浮点舍入影响等。<br>
+<br>
+这些问题具有共同根源，即旧版将本应精确的整数也存入 float。因此，v0.7.0 的处理方式是重构整个数值表示机制，而不只是对个别运算符进行补丁式修复。<br>
+<br>
+六、兼容性与下载<br>
+<br>
+v0.7.0 没有引入新的数值类型语法，原有的 number 用法保持不变。现有程序通常不需要修改源代码，但如果程序依赖旧版 float 的舍入结果，其数值输出可能发生变化。<br>
+<br>
+本次 Release 提供 Linux 可执行文件 oblivia 和 Windows 可执行文件 oblivia.exe。Linux 构建使用 musl 静态链接，Windows 构建使用 MSVC 静态运行库。<br>
+<br>
+Release 下载：https://github.com/nuistMrChest/Oblivia/releases/tag/v0.7.0<br>
+项目仓库：https://github.com/nuistMrChest/Oblivia<br>
+数值示例：https://github.com/nuistMrChest/Oblivia/blob/v0.7.0/examples/12_numbers.obl<br>
+<br>
+结语<br>
+<br>
+相比上一版本主要扩展语言功能，v0.7.0 更关注解释器底层数值语义的正确性。此次更新在不增加用户侧类型复杂度的前提下，提升了整数精确性，并为不同数值状态建立了统一处理机制。<br>
+<br>
+Oblivia 仍在持续开发，欢迎通过 GitHub 提出问题和建议。<br>
+
+</div>
+</div>
+        <script src="/main.js"></script>
+    </body>
+</html>
